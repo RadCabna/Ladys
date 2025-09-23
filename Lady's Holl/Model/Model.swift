@@ -15,6 +15,12 @@ struct Selectable: Equatable {
     var subText = ""
 }
 
+struct LevelsData {
+    var capital: Int
+    var time: Int
+    var goal: Int
+}
+
 // Структура здания с наполненностью
 struct Building: Identifiable, Equatable {
     let id = UUID()
@@ -575,6 +581,18 @@ class GameField: ObservableObject {
 }
 
 class Arrays {
+    
+    static var levelsDataArray: [LevelsData] = [
+        LevelsData(capital: 250, time: 300, goal: 500),
+        LevelsData(capital: 350, time: 300, goal: 800),
+        LevelsData(capital: 450, time: 300, goal: 1200),
+        LevelsData(capital: 500, time: 400, goal: 1200),
+        LevelsData(capital: 500, time: 400, goal: 1500),
+        LevelsData(capital: 500, time: 400, goal: 2000),
+        LevelsData(capital: 650, time: 500, goal: 3000),
+        LevelsData(capital: 800, time: 500, goal: 5000),
+        LevelsData(capital: 1000, time: 500, goal: 10000),
+    ]
     
     static var selectGarage: [Selectable] = [
         Selectable(name: "Garage", image: "house1_1", cost: 100),

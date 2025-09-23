@@ -9,10 +9,11 @@ import SwiftUI
 
 struct Game: View {
     @AppStorage("bgNumber") var bgNumber = 1
-    
-//    @AppStorage("points") var points = 0
+    @AppStorage("levelNumber") var levelNumber = 1
+    @State private var levelsDataArray = Arrays.levelsDataArray
     @State private var gamePoints = 250
     @State private var elapsedTime = 300
+    @State private var goal = 500
     @State private var blackOpacity: Double = 0
     @State private var gameTimer: Timer?
     @State private var gameStarted = false
@@ -21,7 +22,9 @@ struct Game: View {
     @State private var showUpgradeGarage = false
     @State private var selectedBuilding: Building? = nil
     @State private var cargoLosses: [CargoLossEffect] = []
-    
+    @State private var isStartLevelFrameShown = false
+    @State private var youLose = false
+    @State private var youWin = false
     @StateObject private var gameField = GameField()
     @StateObject private var carManager = SimpleCarManager()
     
@@ -233,9 +236,21 @@ struct Game: View {
                 )
             }
             
-
+            if youLose {
+                YouLose(youLose: $youLose)
+            }
             
-            // Затемнение при показе UpgradeGarage
+            if youWin {
+                YouWin(result: $gamePoints)
+            }
+            
+            if isStartLevelFrameShown {
+                ZStack {
+                    Color.black.opacity(blackOpacity).ignoresSafeArea()
+                    StartLevelFrame(isStartLevelFrameShown: $isStartLevelFrameShown)
+                }
+            }
+            
             if showUpgradeGarage {
                 Color.black.opacity(blackOpacity)
                     .ignoresSafeArea()
@@ -266,8 +281,22 @@ struct Game: View {
             }
         }
         
+        .onChange(of: youLose) { _ in
+            if !youLose {
+                restartGame()
+            }
+        }
+        
         .onChange(of: selectRoad) { _ in
             if selectRoad {
+                showSubView()
+            } else {
+                hideSubView()
+            }
+        }
+        
+        .onChange(of: isStartLevelFrameShown) { _ in
+            if isStartLevelFrameShown {
                 showSubView()
             } else {
                 hideSubView()
@@ -281,9 +310,25 @@ struct Game: View {
                 hideSubView()
             }
         }
-        .onAppear {
-                // Связываем carManager с gameField
-                carManager.gameField = gameField
+        
+        .onChange(of: elapsedTime) { _ in
+            if elapsedTime <= 0 {
+                if gamePoints >= goal {
+                    youWin = true
+                } else {
+                    youLose = true
+                }
+            }
+        }
+        
+                 .onAppear {
+             // Устанавливаем вертикальную ориентацию для игры
+             OrientationManager.shared.isHorizontalLock = true
+             
+             isStartLevelFrameShown = true
+             updateLevelsData()
+                 // Связываем carManager с gameField
+                 carManager.gameField = gameField
                 
                 // Подключаем создание умной машинки при постройке дороги
                 gameField.onRoadBuilt = {
@@ -299,16 +344,31 @@ struct Game: View {
                 
                 // Подключаем обработку потери груза
                 carManager.onCargoLoss = { penalty, row, column in
-                    gamePoints -= penalty
-                    showCargoLossEffect(penalty: penalty, row: row, column: column)
+                    if !youWin && !youLose {
+                        gamePoints -= penalty
+                        showCargoLossEffect(penalty: penalty, row: row, column: column)
+                    }
                 }
-            }
-            .onDisappear {
-                stopGameTimer()
-            }
+                
+                // Подключаем проверку активности игры
+                carManager.isGameActive = {
+                    return elapsedTime > 0 && gameStarted
+                }
+                          }
+              .onDisappear {
+                  stopGameTimer()
+                  // Сбрасываем блокировку ориентации при выходе из игры
+                  OrientationManager.shared.isHorizontalLock = false
+              }
 
     
 }
+    
+    func updateLevelsData() {
+        gamePoints = levelsDataArray[levelNumber - 1].capital
+        goal = levelsDataArray[levelNumber - 1].goal
+        elapsedTime = levelsDataArray[levelNumber - 1].time
+    }
 
     func showSubView() {
         withAnimation(Animation.easeInOut(duration: 0.3)) {
@@ -381,6 +441,10 @@ struct Game: View {
     func stopGameTimer() {
         gameTimer?.invalidate()
         gameTimer = nil
+        
+        // Останавливаем спавн машинок когда время закончилось
+        carManager.stopSpawning()
+        print("⏰ Время истекло - спавн машинок остановлен!")
     }
     
     func restartGame() {
@@ -389,8 +453,7 @@ struct Game: View {
         
         // Сбрасываем состояние игры
         gameStarted = false
-        elapsedTime = 300
-        gamePoints = 250
+        updateLevelsData()
         
         // Очищаем игровое поле
         gameField.clearField()
@@ -407,6 +470,8 @@ struct Game: View {
         
         // Очищаем эффекты штрафа
         cargoLosses.removeAll()
+        
+        isStartLevelFrameShown = true
     }
 }
 

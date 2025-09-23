@@ -9,16 +9,17 @@ import SwiftUI
 
 struct MenuButton: View {
     var name = "PLAY"
+    var size: CGFloat = 1
     var body: some View {
         Image(.menuButtonFrame)
             .resizable()
             .scaledToFit()
-            .frame(height: screenHeight*0.08)
+            .frame(height: screenHeight*0.08*size)
             .overlay(
                 Text(name)
-                    .font(Font.custom("Jomhuria-Regular", size: screenHeight*0.06))
+                    .font(Font.custom("Jomhuria-Regular", size: screenHeight*0.068*size))
                     .foregroundStyle(Color(.text3))
-                    .offset(y: screenHeight*0.004)
+                    .offset(y: screenHeight*0.004*size)
             )
     }
 }

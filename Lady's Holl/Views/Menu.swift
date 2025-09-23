@@ -14,7 +14,7 @@ struct Menu: View {
     var body: some View {
         ZStack {
             Background(backgroundNumber: 0)
-            VStack(spacing: screenHeight*0.02) {
+            VStack(spacing: screenHeight*0.03) {
                 Image(.gameLogo)
                     .resizable()
                     .scaledToFit()
@@ -36,10 +36,8 @@ struct Menu: View {
                     .offset(y: screenHeight*offsetArray[1])
                 MenuButton(name: "SHOP")
                     .offset(y: screenHeight*offsetArray[2])
-                MenuButton(name: "ACHIEVEMENTS")
-                    .offset(y: screenHeight*offsetArray[3])
                 MenuButton(name: "SETTINGS")
-                    .offset(y: screenHeight*offsetArray[4])
+                    .offset(y: screenHeight*offsetArray[3])
             }
         }
         

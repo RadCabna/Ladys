@@ -25,17 +25,18 @@ class AppDelegate: NSObject, URLSessionDelegate {
     
     func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
         if OrientationManager.shared.isHorizontalLock {
-//            return .landscape
+            // Для игры - только вертикальная ориентация
             DispatchQueue.main.asyncAfter(deadline: .now()) {
-                AppDelegate().setOrientation(to: .landscapeLeft)
+                AppDelegate().setOrientation(to: .portrait)
             }
+            return .portrait
         } else {
-//            return .allButUpsideDown
+            // Для сайта - все ориентации
             DispatchQueue.main.asyncAfter(deadline: .now()) {
-                AppDelegate.orientationLock = .all
+                AppDelegate.orientationLock = .allButUpsideDown
             }
+            return .allButUpsideDown
         }
-        return AppDelegate.orientationLock
     }
 }
 

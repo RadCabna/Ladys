@@ -38,6 +38,9 @@ class SimpleCarManager: ObservableObject {
     // Callback для штрафа за невыгруженный груз
     var onCargoLoss: ((Int, Int, Int) -> Void)? // penalty, row, column
     
+    // Функция для проверки активности игры (передается из Game.swift)
+    var isGameActive: (() -> Bool)?
+    
     func addTestCar() {
         var car = SimpleCar()
         car.xOffset = 100
@@ -719,11 +722,23 @@ class SimpleCarManager: ObservableObject {
     private func startCarSpawning() {
         guard carSpawnTimer == nil else { return } // Уже запущен
         
+        // Проверяем активность игры
+        guard isGameActive?() != false else {
+            print("⏰ Игра неактивна - спавн машинок не запускается")
+            return
+        }
+        
         hasActivePath = true
         let spawnInterval = calculateSpawnInterval()
         print("🚀 Запускаем поток машинок каждые \(spawnInterval) секунд")
         
         carSpawnTimer = Timer.scheduledTimer(withTimeInterval: spawnInterval, repeats: true) { [weak self] _ in
+            // Проверяем активность игры перед спавном каждой машинки
+            guard self?.isGameActive?() != false else {
+                print("⏰ Игра завершена - останавливаем спавн")
+                self?.stopCarSpawning()
+                return
+            }
             self?.spawnNewCar()
         }
     }
@@ -753,6 +768,11 @@ class SimpleCarManager: ObservableObject {
         
         // Останавливаем анимацию
         stopCarAnimation()
+    }
+    
+    // Публичный метод для остановки спавна (вызывается из Game.swift)
+    func stopSpawning() {
+        stopCarSpawning()
     }
     
     // Обновление интервала спавна (вызывается при изменении уровня зданий)
